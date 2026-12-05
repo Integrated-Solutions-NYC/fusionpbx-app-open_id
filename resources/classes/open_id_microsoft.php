@@ -235,12 +235,12 @@ class open_id_microsoft implements open_id_authenticator {
 			//
 			// Validate the access_token
 			//
-			if (isset($token['access_token'])) {
+			if (isset($token['access_token']) || isset($token['id_token'])) {
 
 				//
 				// Set the tokens
 				//
-				$access_token = $token['access_token'];
+				$access_token = $token['access_token'] ?? '';
 				$id_token = $token['id_token'] ?? '';
 
 				//
@@ -249,7 +249,9 @@ class open_id_microsoft implements open_id_authenticator {
 				// accounts), then merge anything extra from the userinfo endpoint.
 				//
 				$claims = $this->decode_id_token($id_token);
-				$user_info = $this->get_user_info($access_token);
+				$user_info = $access_token !== ''
+					? $this->get_user_info($access_token)
+					: null;
 				if (is_array($user_info)) {
 					$claims = array_merge($user_info, $claims);
 				}

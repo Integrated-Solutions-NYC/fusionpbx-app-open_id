@@ -179,6 +179,15 @@ $apps[$x]['default_settings'][$y]['default_setting_value'] = "open_id_microsoft"
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "true";
 $apps[$x]['default_settings'][$y]['default_setting_description'] = "OpenID Connect Authenticator for Microsoft (Entra ID / Azure AD)";
 $y++;
+$apps[$x]['default_settings'][$y]['default_setting_uuid'] = "cefadb60-e821-43c9-8066-56a74c16b02c";
+$apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
+$apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "methods";
+$apps[$x]['default_settings'][$y]['default_setting_name'] = "array";
+$apps[$x]['default_settings'][$y]['default_setting_order'] = "030";
+$apps[$x]['default_settings'][$y]['default_setting_value'] = "open_id_azure_b2c";
+$apps[$x]['default_settings'][$y]['default_setting_enabled'] = "true";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "OpenID Connect authenticator for Azure AD B2C";
+$y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "543d0da8-d866-4b17-a9a9-3b939f5996d9";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
 $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "microsoft_client_id";
@@ -241,7 +250,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_cl
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = "";
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C application client ID used for phone provisioning";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C application client ID used for login and phone provisioning";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "fff5a37d-99e2-4aaa-9bac-035c724a4039";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
@@ -249,7 +258,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_cl
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = "";
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C application client secret used for phone provisioning";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C application client secret used for login and phone provisioning";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "d0426406-ff42-4d49-99a0-c1ee02430a00";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
@@ -257,7 +266,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_te
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = "";
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C tenant name";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C tenant name used for login and phone provisioning";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "f229399c-7deb-45a1-a107-d000d6e271a4";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
@@ -265,7 +274,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_po
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = "";
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C user flow or custom policy";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Azure AD B2C user flow or custom policy used for login and phone provisioning";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "a5e38f95-7fb4-4c29-b0a2-822d99f039b1";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
@@ -273,7 +282,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_re
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = 'https://{$domain_name}/app/open_id/open_id.php';
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Existing Azure AD B2C redirect URI; keep it identical to the URI registered in Azure";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Existing Azure AD B2C callback URI for login and provisioning; keep it identical to the URI registered in Azure";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "06bbcd51-bb0b-4639-baa5-2f3c9f475fcb";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";
@@ -281,7 +290,7 @@ $apps[$x]['default_settings'][$y]['default_setting_subcategory'] = "azure_b2c_us
 $apps[$x]['default_settings'][$y]['default_setting_name'] = "text";
 $apps[$x]['default_settings'][$y]['default_setting_value'] = "email=user_email";
 $apps[$x]['default_settings'][$y]['default_setting_enabled'] = "false";
-$apps[$x]['default_settings'][$y]['default_setting_description'] = "Map an Azure B2C identity claim to a column in the users table";
+$apps[$x]['default_settings'][$y]['default_setting_description'] = "Map an Azure B2C identity claim to a column in the users table for login";
 $y++;
 $apps[$x]['default_settings'][$y]['default_setting_uuid'] = "536d31e7-5b8d-4db7-bad0-87362345f059";
 $apps[$x]['default_settings'][$y]['default_setting_category'] = "open_id";

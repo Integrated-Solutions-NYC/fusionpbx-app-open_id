@@ -75,6 +75,13 @@ Authenticates against Microsoft Entra ID (formerly Azure AD), which is the ident
 - **microsoft_username_mapping** *text* - Defaults to `preferred_username=user_email`. The left-hand part (before equals) is the OpenID Connect claim. The right-hand part (after equals) is the local database column it maps to. The Microsoft `preferred_username` claim contains the email address / UPN associated with the account and is reliably present for work, school, and personal accounts (unlike the `email` claim, which is only returned when present on the account).
 - **microsoft_image** *text* - Optional path to a Microsoft image for the login banner. When left empty, a branded "Sign in with Microsoft" button is rendered automatically.
 
+#### Azure B2C Login Configuration
+Authenticates FusionPBX users against an Azure AD B2C user flow or custom policy. Enable `open_id_azure_b2c` in the Open ID **methods** setting. This uses the existing B2C client, tenant, policy, and callback settings below; the login mapping is separate from the phone provisioning mapping.
+- **azure_b2c_client_id** and **azure_b2c_client_secret** - Credentials for the Azure B2C web application.
+- **azure_b2c_tenant** and **azure_b2c_policy** - Tenant name and user flow/custom policy used for discovery.
+- **azure_b2c_redirect_uri** - Must exactly match the URI registered in Azure B2C. The default `https://{$domain_name}/app/open_id/open_id.php` callback is retained; the authenticator is resumed from the server-side session.
+- **azure_b2c_username_mapping** - Maps an identity claim to a `v_users` column, for example `email=user_email`. The matching user must be enabled.
+
 #### IntSol phone provisioning
 Phone provisioning is a separate flow from FusionPBX OpenID login. The phone opens `app/open_id/intsolmsp.php?port=<local-listener-port>`, which starts Azure B2C sign-in and returns to the existing `open_id.php` callback. The provisioning callback does not create a FusionPBX user session or change the normal login flow.
 

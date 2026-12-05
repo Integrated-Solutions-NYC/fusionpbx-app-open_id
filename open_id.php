@@ -45,10 +45,17 @@ if (intsol_provisioning::is_callback_request()) {
 }
 
 //redirect to open_id authentication
-if (isset($_GET['action']) && $settings->get('open_id', 'enabled', false)) {
+if ((isset($_GET['action']) || !empty($_SESSION['open_id_action']))
+		&& $settings->get('open_id', 'enabled', false)) {
 
 	//decode url
-	$open_id_authenticator = urldecode($_GET['action']);
+	$requested_authenticator = isset($_GET['action'])
+		? $_GET['action']
+		: $_SESSION['open_id_action'];
+	if (!is_string($requested_authenticator)) {
+		exit();
+	}
+	$open_id_authenticator = urldecode($requested_authenticator);
 
 	//sanitize the name like auto_loader
 	$open_id_authenticator = preg_replace('/[^a-zA-Z0-9_]/', '', $open_id_authenticator);
