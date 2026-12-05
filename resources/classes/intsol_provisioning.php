@@ -235,9 +235,6 @@ class intsol_provisioning {
 		$policy = $this->get_setting('azure_b2c_policy');
 		$redirect_uri = $this->get_setting('azure_b2c_redirect_uri');
 		$mapping = $this->get_setting('azure_b2c_provision_username_mapping');
-		if ($mapping === '') {
-			$mapping = $this->get_setting('azure_b2c_username_mapping');
-		}
 
 		if ($client_id === '' || $client_id === 'default'
 				|| $client_secret === '' || $client_secret === 'default') {
@@ -267,7 +264,7 @@ class intsol_provisioning {
 		$mapping_parts = explode('=', $mapping, 2);
 		if (count($mapping_parts) !== 2) {
 			throw new \RuntimeException(
-				'Set the provisioning claim mapping as identity_claim=user_column.'
+				'Set the provisioning claim mapping as identity_claim=extension_column.'
 			);
 		}
 
@@ -277,11 +274,11 @@ class intsol_provisioning {
 			throw new \RuntimeException('The mapped identity claim name is invalid.');
 		}
 		if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table_field)) {
-			throw new \RuntimeException('The mapped FusionPBX user column name is invalid.');
+			throw new \RuntimeException('The mapped extension column name is invalid.');
 		}
-		if (!$this->database->column_exists(database::TABLE_PREFIX . 'users', $table_field)) {
+		if (!$this->database->column_exists(database::TABLE_PREFIX . 'extensions', $table_field)) {
 			throw new \RuntimeException(
-				'The configured user column "' . $table_field . '" was not found in v_users.'
+				'The configured extension column "' . $table_field . '" was not found in v_extensions.'
 			);
 		}
 
@@ -440,16 +437,13 @@ class intsol_provisioning {
 			. "vs.voicemail_password, '#;call;;1') END AS secondary_voicemail "
 			. "FROM v_extensions e "
 			. "JOIN v_domains d ON e.domain_uuid = d.domain_uuid "
-			. "JOIN v_users u ON LOWER(u.{$table_field}) = LOWER(:value) "
-			. "LEFT JOIN v_extension_users eu ON eu.user_uuid = u.user_uuid "
-			. "AND eu.extension_uuid = e.extension_uuid "
 			. "LEFT JOIN v_voicemails v ON v.domain_uuid = d.domain_uuid "
 			. "AND v.voicemail_id = e.extension AND v.voicemail_enabled = 'true' "
 			. "LEFT JOIN v_voicemails vs ON vs.domain_uuid = d.domain_uuid "
 			. "AND vs.voicemail_id = e.outbound_caller_id_number "
 			. "AND vs.voicemail_enabled = 'true' "
-			. "WHERE e.enabled = 'true' AND u.user_enabled = 'true' "
-			. "AND (e.extension_uuid = u.extension_uuid OR eu.extension_uuid IS NOT NULL)";
+			. "WHERE e.enabled = 'true' "
+			. "AND LOWER(e.{$table_field}) = LOWER(:value)";
 		$params = ['value' => $identity];
 
 		if ($uuid !== null) {
