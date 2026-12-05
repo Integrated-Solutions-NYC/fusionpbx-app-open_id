@@ -160,15 +160,16 @@ class intsol_provisioning {
 			return;
 		}
 
-		$claims = [];
-		if (!empty($metadata['userinfo_endpoint'])) {
-			$claims = $this->get_user_info($metadata, $tokens['access_token']);
-		}
-
 		$claim_name = $config['claim_name'];
-		$identity = $claims[$claim_name] ?? null;
+		$identity = $id_token_claims[$claim_name] ?? null;
 		if (!is_string($identity) || trim($identity) === '') {
-			$identity = $id_token_claims[$claim_name] ?? null;
+			$identity = null;
+			if (!empty($metadata['userinfo_endpoint'])
+					&& !empty($tokens['access_token'])
+					&& is_string($tokens['access_token'])) {
+				$claims = $this->get_user_info($metadata, $tokens['access_token']);
+				$identity = $claims[$claim_name] ?? null;
+			}
 			if (!is_string($identity) || trim($identity) === '') {
 				unset($_SESSION[self::SESSION_KEY]);
 				self::render_error(
@@ -351,9 +352,11 @@ class intsol_provisioning {
 			]
 		);
 
-		if (empty($tokens['access_token']) || !is_string($tokens['access_token'])
-				|| empty($tokens['id_token']) || !is_string($tokens['id_token'])) {
-			throw new \RuntimeException('Azure B2C did not return the required tokens.');
+		if (empty($tokens['id_token']) || !is_string($tokens['id_token'])) {
+			$keys = implode(', ', array_keys($tokens));
+			throw new \RuntimeException(
+				'Azure B2C token response did not contain an ID token. Returned fields: ' . $keys
+			);
 		}
 
 		return $tokens;
@@ -408,9 +411,18 @@ class intsol_provisioning {
 			throw new \RuntimeException('Identity provider request failed: ' . $error);
 		}
 		if ($status < 200 || $status >= 300) {
-			throw new \RuntimeException(
-				'Identity provider returned HTTP ' . $status . '.'
-			);
+			$error_data = json_decode($response, true);
+			$provider_error = '';
+			if (is_array($error_data) && is_string($error_data['error'] ?? null)) {
+				$provider_error = $error_data['error'];
+				$description = $error_data['error_description'] ?? '';
+				if (is_string($description) && $description !== '') {
+					$description = preg_replace('/[\r\n\t]+/', ' ', $description);
+					$provider_error .= ': ' . substr($description, 0, 300);
+				}
+			}
+			throw new \RuntimeException('Identity provider returned HTTP ' . $status
+				. ($provider_error !== '' ? ' (' . $provider_error . ')' : '') . '.');
 		}
 
 		$data = json_decode($response, true);
