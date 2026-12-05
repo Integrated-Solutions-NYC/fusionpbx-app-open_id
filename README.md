@@ -75,6 +75,17 @@ Authenticates against Microsoft Entra ID (formerly Azure AD), which is the ident
 - **microsoft_username_mapping** *text* - Defaults to `preferred_username=user_email`. The left-hand part (before equals) is the OpenID Connect claim. The right-hand part (after equals) is the local database column it maps to. The Microsoft `preferred_username` claim contains the email address / UPN associated with the account and is reliably present for work, school, and personal accounts (unlike the `email` claim, which is only returned when present on the account).
 - **microsoft_image** *text* - Optional path to a Microsoft image for the login banner. When left empty, a branded "Sign in with Microsoft" button is rendered automatically.
 
+#### IntSol phone provisioning
+Phone provisioning is a separate flow from FusionPBX OpenID login. The phone opens `app/open_id/intsolmsp.php?port=<local-listener-port>`, which starts Azure B2C sign-in and returns to the existing `open_id.php` callback. The provisioning callback does not create a FusionPBX user session or change the normal login flow.
+
+Configure these Open ID settings:
+- **azure_b2c_client_id** and **azure_b2c_client_secret** - Credentials for the Azure B2C application.
+- **azure_b2c_tenant** and **azure_b2c_policy** - Tenant name and user flow/custom policy.
+- **azure_b2c_redirect_uri** - Must remain exactly the URI already registered in Azure B2C. The default is `https://{$domain_name}/app/open_id/open_id.php`.
+- **azure_b2c_provision_username_mapping** - Map an identity claim to a FusionPBX user-table column, for example `email=user_email`. Extensions must be associated with that user. The claim must be returned by the Azure B2C userinfo endpoint.
+
+When an identity matches multiple enabled extensions, the browser asks which extension to provision. The browser then reports whether the phone's local listener accepted the configuration.
+
 #### Notes:
 
 User email address must be unique when using the default mapping. The column used in the mapping must not have two records that match. If two accounts have the same email address, the authentication would not know which user to map to. To ensure unique user names for login, enable the Global Default Setting *Unique* in the *Users* category with a *value* of `global`. Then, set the `okta_username_mapping` to have a value of `username=username` and the `google_username_mapping` to have a value of `email=username`. This means the user login screen can use an email address as the user login as well as the OpenID Connect Authentication.

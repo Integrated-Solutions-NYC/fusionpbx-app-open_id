@@ -27,6 +27,22 @@
  */
 
 require_once dirname(__DIR__, 2) . '/resources/require.php';
+require_once __DIR__ . '/resources/classes/intsol_provisioning.php';
+
+if (intsol_provisioning::is_callback_request()) {
+	try {
+		$provisioning = new intsol_provisioning();
+		$provisioning->handle_callback();
+	} catch (\Throwable $e) {
+		error_log('OpenID provisioning callback failed: ' . $e->getMessage());
+		intsol_provisioning::clear_transaction();
+		intsol_provisioning::render_error(
+			'Provisioning could not be completed. Check the server log for details.',
+			500
+		);
+	}
+	exit;
+}
 
 //redirect to open_id authentication
 if (isset($_GET['action']) && $settings->get('open_id', 'enabled', false)) {
