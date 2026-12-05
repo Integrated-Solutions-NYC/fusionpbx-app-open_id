@@ -9,14 +9,17 @@ class intsol_provisioning {
 	private $database;
 
 	public function __construct() {
-		global $settings, $database;
+		global $settings;
 
-		if (!($settings instanceof settings) || !($database instanceof database)) {
-			throw new \RuntimeException('FusionPBX settings or database are unavailable.');
+		if (!($settings instanceof settings)) {
+			throw new \RuntimeException('FusionPBX settings are unavailable.');
 		}
 
 		$this->settings = $settings;
-		$this->database = $database;
+		$this->database = $settings->database();
+		if (!($this->database instanceof database)) {
+			throw new \RuntimeException('The FusionPBX settings database is unavailable.');
+		}
 	}
 
 	public static function is_callback_request(): bool {
@@ -270,11 +273,15 @@ class intsol_provisioning {
 
 		$claim_name = trim($mapping_parts[0]);
 		$table_field = trim($mapping_parts[1]);
-		if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $claim_name)
-				|| !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table_field)
-				|| !$this->database->column_exists(database::TABLE_PREFIX . 'users', $table_field)) {
+		if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $claim_name)) {
+			throw new \RuntimeException('The mapped identity claim name is invalid.');
+		}
+		if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table_field)) {
+			throw new \RuntimeException('The mapped FusionPBX user column name is invalid.');
+		}
+		if (!$this->database->column_exists(database::TABLE_PREFIX . 'users', $table_field)) {
 			throw new \RuntimeException(
-				'The provisioning claim mapping must use a valid column from the users table.'
+				'The configured user column "' . $table_field . '" was not found in v_users.'
 			);
 		}
 
