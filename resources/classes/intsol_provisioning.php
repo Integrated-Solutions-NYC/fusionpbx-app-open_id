@@ -150,7 +150,6 @@ class intsol_provisioning {
 		$config = $this->get_config();
 		$metadata = $this->load_discovery($config);
 		$tokens = $this->exchange_code($config, $metadata, $transaction, $code);
-		$claims = $this->get_user_info($metadata, $tokens['access_token']);
 		$id_token_claims = $this->decode_id_token($tokens['id_token']);
 
 		if (!isset($id_token_claims['nonce'])
@@ -161,12 +160,23 @@ class intsol_provisioning {
 			return;
 		}
 
+		$claims = [];
+		if (!empty($metadata['userinfo_endpoint'])) {
+			$claims = $this->get_user_info($metadata, $tokens['access_token']);
+		}
+
 		$claim_name = $config['claim_name'];
 		$identity = $claims[$claim_name] ?? null;
 		if (!is_string($identity) || trim($identity) === '') {
-			unset($_SESSION[self::SESSION_KEY]);
-			self::render_error('The identity provider did not return the configured account claim.', 400);
-			return;
+			$identity = $id_token_claims[$claim_name] ?? null;
+			if (!is_string($identity) || trim($identity) === '') {
+				unset($_SESSION[self::SESSION_KEY]);
+				self::render_error(
+					'The identity provider did not return the configured account claim.',
+					400
+				);
+				return;
+			}
 		}
 
 		$rows = $this->find_extensions($config['table_field'], trim($identity));
@@ -305,10 +315,18 @@ class intsol_provisioning {
 			. "{$policy}/v2.0/.well-known/openid-configuration";
 		$metadata = $this->request_json($url);
 
-		foreach (['authorization_endpoint', 'token_endpoint', 'userinfo_endpoint'] as $name) {
+		foreach (['authorization_endpoint', 'token_endpoint'] as $name) {
 			if (empty($metadata[$name]) || !$this->is_https_url($metadata[$name])) {
-				throw new \RuntimeException('Azure B2C discovery returned an invalid endpoint.');
+				throw new \RuntimeException(
+					'Azure B2C discovery returned an invalid HTTPS endpoint: ' . $name . '.'
+				);
 			}
+		}
+		if (!empty($metadata['userinfo_endpoint'])
+				&& !$this->is_https_url($metadata['userinfo_endpoint'])) {
+			throw new \RuntimeException(
+				'Azure B2C discovery returned an invalid HTTPS endpoint: userinfo_endpoint.'
+			);
 		}
 
 		return $metadata;

@@ -82,7 +82,7 @@ Configure these Open ID settings:
 - **azure_b2c_client_id** and **azure_b2c_client_secret** - Credentials for the Azure B2C application.
 - **azure_b2c_tenant** and **azure_b2c_policy** - Tenant name and user flow/custom policy.
 - **azure_b2c_redirect_uri** - Must remain exactly the URI already registered in Azure B2C. The default is `https://{$domain_name}/app/open_id/open_id.php`.
-- **azure_b2c_provision_username_mapping** - Map an identity claim to a `v_extensions` column, for example `email=description`. The mapped value must match the claim returned by the Azure B2C userinfo endpoint; no FusionPBX user record is required.
+- **azure_b2c_provision_username_mapping** - Map an identity claim to a `v_extensions` column, for example `email=description`. The mapped value must match the claim returned by the Azure B2C userinfo endpoint or ID token; no FusionPBX user record is required.
 
 When an identity matches multiple enabled extensions, the browser asks which extension to provision. The browser then reports whether the phone's local listener accepted the configuration.
 
