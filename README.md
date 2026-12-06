@@ -77,6 +77,7 @@ Authenticates against Microsoft Entra ID (formerly Azure AD), which is the ident
 
 #### Azure B2C Login Configuration
 Authenticates FusionPBX users against an Azure AD B2C user flow or custom policy. Enable `open_id_azure_b2c` in the Open ID **methods** setting. This uses the existing B2C client, tenant, policy, and callback settings below; the login mapping is separate from the phone provisioning mapping.
+- **azure_b2c_image** *text* - Optional path to the Azure B2C sign-in image. Defaults to the legacy icon button; an explicit **microsoft_image** setting still takes precedence.
 - **azure_b2c_client_id** and **azure_b2c_client_secret** - Credentials for the Azure B2C web application.
 - **azure_b2c_tenant** and **azure_b2c_policy** - Tenant name and user flow/custom policy used for discovery.
 - **azure_b2c_redirect_uri** - Must exactly match the URI registered in Azure B2C. The default `https://{$domain_name}/app/open_id/open_id.php` callback is retained; the authenticator is resumed from the server-side session.
@@ -92,6 +93,7 @@ Configure these Open ID settings:
 - **azure_b2c_provision_username_mapping** - Map an identity claim to a `v_extensions` column, for example `email=description`. The mapped value must match the claim returned by the Azure B2C userinfo endpoint or ID token; no FusionPBX user record is required.
 
 When an identity matches multiple enabled extensions, the browser asks which extension to provision. The browser then reports whether the phone's local listener accepted the configuration.
+The provisioned SIP account uses TLS for SIP signaling. Azure sign-in and the provisioning page use HTTPS; the page delivers the payload to the phone's local listener over HTTP on loopback.
 
 #### Notes:
 

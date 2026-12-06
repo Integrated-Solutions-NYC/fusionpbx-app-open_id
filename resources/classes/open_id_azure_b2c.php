@@ -338,6 +338,23 @@ class open_id_azure_b2c extends open_id_microsoft {
 		return $claims;
 	}
 
+	public static function get_banner_image(settings $settings): string {
+		$banner = $settings->get('open_id', 'microsoft_image', '');
+		if (!is_string($banner) || $banner === '') {
+			$banner = $settings->get('open_id', 'azure_b2c_image', '');
+		}
+		if (is_string($banner) && $banner !== '' && is_file($banner)
+				&& @getimagesize($banner) !== false) {
+			$data = file_get_contents($banner);
+			if ($data !== false) {
+				$data = base64_encode($data);
+				return "<img src='data:image/png;base64,$data' alt='Sign-in Using Microsoft'/>";
+			}
+		}
+
+		return 'Sign-in Using Microsoft';
+	}
+
 	private function get_setting(settings $settings, string $name): string {
 		$value = $settings->get('open_id', $name, '');
 		return is_string($value) ? trim($value) : '';

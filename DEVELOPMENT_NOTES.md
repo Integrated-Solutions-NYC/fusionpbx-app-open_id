@@ -71,7 +71,10 @@ token's nonce and claims.
   invalid.
 - The browser asks the user to select when multiple enabled extensions match.
   The browser then reports whether the phone's local listener accepted the
-  configuration. Live Azure tenant end-to-end testing has not been performed.
+  configuration. The generated SIP account transport is TLS, as expected by
+  the PBX. Azure sign-in and the provisioning page use HTTPS; the browser
+  hands the payload to the phone over HTTP on loopback. Live Azure tenant
+  end-to-end testing has not been performed.
 
 ## Related phone-client troubleshooting
 
