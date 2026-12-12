@@ -132,6 +132,21 @@ enabled `v_domain_settings` rows into the same session structure after
 domain-setting keys. This is the specific session dependency observed in the
 read-only server inspection of `app/sdxinvoices/resources/dashboard/invoices.php`.
 
+Database authentication enforcement:
+
+- The FusionPBX login form is rendered by the core `database` authentication
+  plugin, not by the OpenID app. Disabling the `authentication.methods` database
+  entry must therefore affect both rendering and POST validation.
+- The live core database plugin now detects whether `database` is present in
+  the effective authentication methods. When absent, the username/password,
+  remember-me, and login submit controls are hidden and credentials/API keys
+  submitted to the database plugin are rejected.
+- The live login template is wrapped by the corresponding
+  `database_login_enabled` flag. Backups were created alongside both patched
+  files as `.bak-20261211`.
+- This must be reapplied or packaged into the FusionPBX upgrade/deployment path
+  when upgrading core authentication files.
+
 ## Validation and deployment status
 
 Recent server-side iterations reported PHP syntax checks and `git diff --check`
